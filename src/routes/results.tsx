@@ -115,7 +115,7 @@ function ResultsView({ clips, remaining: initial, demo, jobId }: { clips: Clip[]
             <p className="font-semibold">Need one more download?</p>
             <p className="text-muted-foreground">Rewarded ads are coming soon. This option is disabled until a verified ad provider is connected.</p>
           </div>
-          <Button variant="outline" disabled aria-disabled="true"><PlayCircle className="size-4" /> Watch an Ad to Unlock One More Download</Button>
+          <Button variant="outline" disabled aria-disabled="true" className="h-auto min-h-9 w-full whitespace-normal text-center sm:w-auto sm:max-w-xs"><PlayCircle className="size-4" /> Watch an Ad to Unlock One More Download</Button>
         </div>
       </div>
 

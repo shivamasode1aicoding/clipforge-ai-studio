@@ -78,11 +78,12 @@ function RealJob({ jobId }: { jobId: string }) {
   const idx = status ? JOB_STAGES.findIndex((s) => s.id === status.stage) : -1;
   return (
     <>
-      <Header title={status?.state === "completed" ? "Your clips are ready" : "Creating your clips"} />
+      <Header title={status?.state === "completed" ? "Your clips are ready" : status?.state === "failed" ? "Processing stopped" : "Creating your clips"} />
       {status?.state === "failed" && (
         <p role="alert" className="mb-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">{status.error ?? "Processing failed."}</p>
       )}
-      <StageList current={idx} done={status?.state === "completed"} />
+      <StageList current={idx} done={status?.state === "completed"} failed={status?.state === "failed"} />
+      {status?.state === "failed" && <Button asChild className="mt-6"><Link to="/">Try another video</Link></Button>}
       {status?.state === "completed" && (
         <Button asChild size="lg" className="mt-6 w-full"><Link to="/results" search={{ job: jobId }}>View clips</Link></Button>
       )}
@@ -109,7 +110,7 @@ function DemoJob() {
       <StageList current={step} done={done} />
       <div className="mt-6 flex flex-wrap justify-center gap-2">
         {!done && <Button variant="outline" onClick={() => setPaused((p) => !p)}>{paused ? "Resume demo" : "Pause demo"}</Button>}
-        <Button variant="outline" onClick={() => setStep(0)}>Restart demo</Button>
+        <Button variant="outline" onClick={() => { setStep(0); setPaused(false); }}>Restart demo</Button>
         {done && <Button asChild><Link to="/results" search={{ demo: true }}>See demo results layout</Link></Button>}
       </div>
     </>
@@ -120,11 +121,11 @@ function Header({ title }: { title: string }) {
   return <h1 className="mb-6 text-center font-display text-3xl font-bold tracking-tight">{title}</h1>;
 }
 
-function StageList({ current, done }: { current: number; done: boolean }) {
+function StageList({ current, done, failed = false }: { current: number; done: boolean; failed?: boolean }) {
   return (
     <ol className="space-y-2 rounded-3xl border bg-card p-4 shadow-soft sm:p-6" aria-live="polite">
       {JOB_STAGES.map((s, i) => {
-        const state = done || i < current ? "done" : i === current ? "active" : "pending";
+        const state = done || i < current ? "done" : i === current ? failed ? "failed" : "active" : "pending";
         return (
           <li key={s.id} className={cn("flex items-center gap-3 rounded-xl px-3 py-3", state === "active" && "bg-primary/10")}>
             <span className={cn(
@@ -132,7 +133,7 @@ function StageList({ current, done }: { current: number; done: boolean }) {
               state === "done" && "border-success bg-success text-primary-foreground",
               state === "active" && "border-primary text-primary",
             )}>
-              {state === "done" ? <Check className="size-4" /> : state === "active" ? <Loader2 className="size-4 animate-spin" /> : i + 1}
+              {state === "done" ? <Check className="size-4" /> : state === "failed" ? <AlertCircle className="size-4 text-destructive" /> : state === "active" ? <Loader2 className="size-4 animate-spin" /> : i + 1}
             </span>
             <span className={cn("text-sm", state === "pending" ? "text-muted-foreground" : "font-medium")}>{s.label}</span>
             <span className="sr-only">{state}</span>

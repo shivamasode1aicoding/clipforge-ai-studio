@@ -70,7 +70,8 @@ export function formatBytes(bytes: number): string {
 }
 
 export function formatDuration(s: number): string {
-  return `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+  const seconds = Math.max(0, Math.round(s));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 export async function submitUrlJob(url: string): Promise<{ jobId: string }> {
@@ -99,10 +100,22 @@ export function uploadVideoJob(
     }
     xhr.open("POST", `${base}/uploads`);
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress((e.loaded / e.total) * 100);
-    xhr.onload = () =>
-      xhr.status >= 200 && xhr.status < 300
-        ? resolve(JSON.parse(xhr.responseText) as { jobId: string })
-        : reject(new Error("The upload was not accepted by the server."));
+    xhr.onload = () => {
+      if (xhr.status < 200 || xhr.status >= 300) {
+        reject(new Error("The upload was not accepted by the server."));
+        return;
+      }
+      try {
+        const result = JSON.parse(xhr.responseText) as { jobId?: unknown };
+        if (typeof result?.jobId !== "string" || !result.jobId.trim()) {
+          reject(new Error("The server did not confirm a video job. Please try again."));
+          return;
+        }
+        resolve({ jobId: result.jobId });
+      } catch {
+        reject(new Error("The server returned an invalid upload confirmation. Please try again."));
+      }
+    };
     xhr.onerror = () => reject(new Error("Network error during upload."));
     xhr.onabort = () => reject(new Error("Upload cancelled."));
     const form = new FormData();

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { FileVideo, Link2, Loader2, Upload, X, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,12 @@ export function ClipForm() {
   const [error, setError] = useState<{ message: string; notConnected: boolean } | null>(null);
   const abortRef = useRef<(() => void) | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const attemptRef = useRef(0);
+
+  useEffect(() => () => {
+    attemptRef.current += 1;
+    abortRef.current?.();
+  }, []);
 
   const pickFile = (f: File | undefined) => {
     setError(null);
@@ -40,10 +46,13 @@ export function ClipForm() {
   };
 
   const removeFile = () => {
+    attemptRef.current += 1;
     abortRef.current?.();
+    abortRef.current = null;
     setFile(null);
     setProgress(null);
     setBusy(false);
+    setError(null);
     if (inputRef.current) inputRef.current.value = "";
   };
 
@@ -57,6 +66,8 @@ export function ClipForm() {
 
   const onSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault();
+    if (busy) return;
+    const attempt = ++attemptRef.current;
     setError(null);
     if (mode === "url") {
       if (!isValidHttpUrl(url)) {
@@ -81,17 +92,23 @@ export function ClipForm() {
       abortRef.current = up.abort;
       try {
         const { jobId } = await up.promise;
+        if (attempt !== attemptRef.current) return;
         await navigate({ to: "/processing", search: { job: jobId } });
       } catch (e) {
+        if (attempt !== attemptRef.current) return;
         setProgress(null);
         fail(e);
+      } finally {
+        if (attempt === attemptRef.current) abortRef.current = null;
       }
     }
   };
 
   const tab = (m: Mode, label: string, Icon: typeof Link2) => (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      disabled={busy}
       role="tab"
       aria-selected={mode === m}
       onClick={() => {
@@ -104,7 +121,7 @@ export function ClipForm() {
       )}
     >
       <Icon className="size-4" /> {label}
-    </button>
+    </Button>
   );
 
   return (
@@ -123,6 +140,7 @@ export function ClipForm() {
             inputMode="url"
             placeholder="https://example.com/your-video"
             value={url}
+            disabled={busy}
             onChange={(e) => setUrl(e.target.value)}
             className="h-12 w-full rounded-xl border bg-background px-4 text-base outline-hidden focus-visible:ring-3 focus-visible:ring-ring/40"
           />
@@ -135,9 +153,9 @@ export function ClipForm() {
               <p className="truncate font-medium">{file.name}</p>
               <p className="text-sm text-muted-foreground">{formatBytes(file.size)}</p>
             </div>
-            <button type="button" onClick={removeFile} aria-label="Remove file" className="inline-flex size-9 items-center justify-center rounded-full hover:bg-secondary">
+            <Button type="button" variant="ghost" size="icon" onClick={removeFile} aria-label="Remove file" className="rounded-full">
               <X className="size-4" />
-            </button>
+            </Button>
           </div>
           {progress !== null && (
             <div className="mt-4 space-y-1">

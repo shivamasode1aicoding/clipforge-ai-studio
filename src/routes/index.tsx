@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Captions, Clock, Download, Scissors, ShieldCheck, Smartphone, Sparkles, Trash2, UserX } from "lucide-react";
+import { Captions, Clock, Download, ShieldCheck, Smartphone, Sparkles, Trash2, UserX } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { PageFrame } from "@/components/site/SiteChrome";
 import { ClipForm } from "@/components/site/ClipForm";
@@ -94,7 +94,8 @@ function Index() {
       </section>
 
       <div className="flex justify-center px-4 pt-16">
-        <AdSlot variant="content" />
+        <AdSlot variant="content" className="hidden md:flex" />
+        <AdSlot variant="mobile" className="md:hidden" />
       </div>
 
       <section className="mx-auto max-w-5xl px-4 pt-16 sm:px-6">
@@ -121,9 +122,6 @@ function Index() {
         </Accordion>
       </section>
 
-      <div className="flex justify-center px-4 pt-12">
-        <Scissors className="sr-only" />
-      </div>
     </PageFrame>
   );
 }

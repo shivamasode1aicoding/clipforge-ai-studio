@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Frontend architecture
+- Keep video processing behind the external service contract in `src/lib/clip-api.ts`; the browser validates inputs and displays confirmed job state, never processes videos locally.
+- Treat demonstration screens as explicit, download-disabled previews; this separates sample layouts from real server-confirmed jobs.
+- Use an upload attempt identifier when cancelling or leaving the form so an obsolete upload cannot navigate or overwrite a newer selection.

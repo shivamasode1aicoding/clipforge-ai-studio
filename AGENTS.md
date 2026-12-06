@@ -33,3 +33,8 @@ use the editor.
 - Keep video processing behind the external service contract in `src/lib/clip-api.ts`; the browser validates inputs and displays confirmed job state, never processes videos locally.
 - Treat demonstration screens as explicit, download-disabled previews; this separates sample layouts from real server-confirmed jobs.
 - Use an upload attempt identifier when cancelling or leaving the form so an obsolete upload cannot navigate or overwrite a newer selection.
+
+## Database foundation
+- Keep job, clip, download and reward tables backend-only with RLS and no browser grants; account-free access must later verify a high-entropy session token against its SHA-256 digest in a server handler.
+- Reserve free downloads by inserting events inside a transaction serialized on the job row; the database rejects a third free event rather than trusting client counters.
+- Database expiry timestamps do not perform deletion; future worker/storage integration must explicitly implement cleanup and source validation before accepting real jobs.

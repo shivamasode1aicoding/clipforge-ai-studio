@@ -10,6 +10,6 @@ Future integrations are outside the frontend brief: real video processing, priva
 
 # Database foundation — Phase 1
 - [x] Create the four private tables with hashes, relationships and validation.
-- [ ] Verify browser-denied permissions, RLS and two-free-download enforcement.
-- [ ] Document configuration and future-phase boundaries, preserving the frontend.
-- [ ] Save the database foundation and verification results.
+- [x] Verify browser-denied permissions, RLS and two-free-download enforcement.
+- [x] Document configuration and future-phase boundaries, preserving the frontend.
+- [x] Save the database foundation and verification results.

@@ -38,3 +38,8 @@ use the editor.
 - Keep job, clip, download and reward tables backend-only with RLS and no browser grants; account-free access must later verify a high-entropy session token against its SHA-256 digest in a server handler.
 - Reserve free downloads by inserting events inside a transaction serialized on the job row; the database rejects a third free event rather than trusting client counters.
 - Database expiry timestamps do not perform deletion; future worker/storage integration must explicitly implement cleanup and source validation before accepting real jobs.
+
+## Job creation (Phase 2)
+- Job creation lives in the TanStack server route `POST /api/jobs` (`src/routes/api/jobs.ts`), not a Supabase Edge Function; the platform does not allow new Edge Functions on this stack.
+- Request validation stays pure in `src/lib/job-request.ts` (tested); privileged writes use the service-role client only in `src/lib/jobs.server.ts`.
+- Job access tokens are 256-bit random values returned once; only their SHA-256 hex digest is stored.

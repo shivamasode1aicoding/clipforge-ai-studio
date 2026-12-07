@@ -84,3 +84,12 @@ No processing API URL was supplied or connected in this phase.
 - End-to-end and concurrency testing of those future server flows.
 
 Authentication, profiles and public video buckets remain intentionally absent.
+# Phase 2 — Secure job creation
+`POST /api/jobs` (app server route; new Supabase Edge Functions are not available in this project).
+Body: `{"sourceType":"url","sourceUrl":"https://…"}` or
+`{"sourceType":"upload","fileName":"x.mp4","fileSize":123,"mimeType":"video/mp4"}`.
+Response 201: `{ jobId, jobToken, status: "queued", expiresAt }` (24 h expiry). The token is shown once; only its SHA-256 is stored.
+Protections: JSON-only, 4 KB body cap, strict fields, http/https only, no credentials, custom ports,
+IP literals, localhost or internal hosts; MP4/MOV/WEBM with matching MIME, 1 B–2 GB; same source
+refused for 60 s (409); generic errors without database details. Uploads record declared metadata only;
+no file transfer, fetching or processing happens yet. The frontend is not yet wired to this endpoint.

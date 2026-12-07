@@ -13,3 +13,8 @@ Future integrations are outside the frontend brief: real video processing, priva
 - [x] Verify browser-denied permissions, RLS and two-free-download enforcement.
 - [x] Document configuration and future-phase boundaries, preserving the frontend.
 - [x] Save the database foundation and verification results.
+
+# Secure job creation — Phase 2
+- [x] Validated account-free job-creation endpoint with hashed access tokens.
+- [x] Test success, invalid input, duplicates and denied direct database access.
+- [ ] Per-visitor rate limiting — waits on owner confirming an ad-hoc approach (no standard backend primitive).

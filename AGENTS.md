@@ -43,3 +43,7 @@ use the editor.
 - Job creation lives in the TanStack server route `POST /api/jobs` (`src/routes/api/jobs.ts`), not a Supabase Edge Function; the platform does not allow new Edge Functions on this stack.
 - Request validation stays pure in `src/lib/job-request.ts` (tested); privileged writes use the service-role client only in `src/lib/jobs.server.ts`.
 - Job access tokens are 256-bit random values returned once; only their SHA-256 hex digest is stored.
+
+## Rate limiting (Phase 2b)
+- `POST /api/jobs` allows 5 new jobs per hour per network and per browser session via `claim_job_rate_limit` (service-role only), checked after validation and the repeat check so rejected requests cost no quota; ad-hoc because the backend has no standard rate-limit primitive.
+- Client IP comes only from Cloudflare's `cf-connecting-ip`; never trust X-Forwarded-For. IPs and session ids are stored only as HMAC-SHA256 digests and pruned after one hour.

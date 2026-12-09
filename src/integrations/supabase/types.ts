@@ -99,6 +99,28 @@ export type Database = {
           },
         ]
       }
+      job_rate_limit_events: {
+        Row: {
+          created_at: string
+          id: string
+          key_hash: string
+          key_kind: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          key_hash: string
+          key_kind: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key_hash?: string
+          key_kind?: string
+        }
+        Relationships: []
+      }
       jobs: {
         Row: {
           created_at: string
@@ -180,7 +202,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_job_rate_limit: {
+        Args: {
+          p_ip_hash: string
+          p_limit: number
+          p_session_hash: string
+          p_window_seconds: number
+        }
+        Returns: {
+          allowed: boolean
+          limited_by: string
+          retry_after_seconds: number
+        }[]
+      }
     }
     Enums: {
       clipforge_download_type: "free" | "rewarded"

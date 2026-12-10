@@ -25,3 +25,10 @@ Future integrations are outside the frontend brief: real video processing, priva
 - [x] Run security regression tests without changing existing database records.
 - [x] Document configuration, proxy limitations and verification results.
 - [ ] Verify hosting header replacement and blocked direct-origin access — requires hosting configuration evidence not available in this project.
+
+# Phase 2 trusted proxy verification
+- [x] Identify the current local backend, managed preview address and publication status.
+- [x] Inspect hosting defaults and public response headers without creating jobs.
+- [x] Keep IP trust disabled and verify the existing session, hashing and repeat safeguards.
+- [x] Record verified facts, unverified origin isolation and manual prerequisites.
+- [ ] Prove visitor-header replacement and direct-origin isolation on the deployed backend — blocked by unavailable hosting request-chain and origin configuration evidence; no published deployment exists.

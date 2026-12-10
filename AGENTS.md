@@ -46,4 +46,5 @@ use the editor.
 
 ## Rate limiting (Phase 2b)
 - `POST /api/jobs` allows 5 new jobs per hour per network and per browser session via `claim_job_rate_limit` (service-role only), checked after validation and the repeat check so rejected requests cost no quota; ad-hoc because the backend has no standard rate-limit primitive.
-- Client IP comes only from Cloudflare's `cf-connecting-ip`; never trust X-Forwarded-For. IPs and session ids are stored only as HMAC-SHA256 digests and pruned after one hour.
+- Hash IP and session identifiers only with server-only `CLIPFORGE_RATE_LIMIT_HMAC_SECRET`; fail closed if absent, because database credentials must not double as hashing keys.
+- Accept a valid `cf-connecting-ip` only with server-side `CLIPFORGE_TRUST_CLOUDFLARE_IP=true` after verifying header replacement and blocked origin bypass; otherwise enforce session-only limits, because client headers cannot establish proxy trust. Never trust X-Forwarded-For.

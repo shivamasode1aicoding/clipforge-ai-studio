@@ -17,4 +17,11 @@ Future integrations are outside the frontend brief: real video processing, priva
 # Secure job creation — Phase 2
 - [x] Validated account-free job-creation endpoint with hashed access tokens.
 - [x] Test success, invalid input, duplicates and denied direct database access.
-- [ ] Per-visitor rate limiting — waits on owner confirming an ad-hoc approach (no standard backend primitive).
+- [x] Server-side five-jobs-per-hour rate limiting and one-minute repeat protection.
+
+# Phase 2 security improvements
+- [x] Save a dedicated server-only HMAC secret and remove credential reuse.
+- [x] Gate network-IP trust on verified proxy configuration; retain session limits.
+- [x] Run security regression tests without changing existing database records.
+- [x] Document configuration, proxy limitations and verification results.
+- [ ] Verify hosting header replacement and blocked direct-origin access — requires hosting configuration evidence not available in this project.
